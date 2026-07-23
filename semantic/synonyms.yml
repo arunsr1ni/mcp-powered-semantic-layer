@@ -1,0 +1,261 @@
+# ─────────────────────────────────────────────────────────────
+# Synonym mappings for the semantic layer
+# Maps natural language → columns, tables, values, and concepts
+# ─────────────────────────────────────────────────────────────
+
+# ── Table synonyms ──────────────────────────────────────────
+tables:
+  "revenue|sales|income|turnover": gold_revenue
+  "order|orders|purchases|transactions": gold_revenue
+  "product|products|items|skus|catalog": gold_product_performance
+  "category|categories|product type|product types": gold_product_performance
+  "seller|sellers|vendor|vendors|merchant|merchants": gold_seller_performance
+  "delivery|shipping|logistics|fulfillment": gold_delivery_performance
+  "payment|payments|billing|checkout": gold_payment_analysis
+  "customer|customers|buyer|buyers": silver_customers
+  "review|reviews|rating|ratings|feedback|satisfaction": silver_reviews
+
+# ── Value synonyms (column-aware) ───────────────────────────
+# Each entry maps NL pattern → {value, column}
+values:
+  # Brazil states → abbreviations (column: customer_state)
+  "são paulo|sao paulo|sp":
+    value: SP
+    column: customer_state
+  "rio de janeiro|rio|rj":
+    value: RJ
+    column: customer_state
+  "minas gerais|mg":
+    value: MG
+    column: customer_state
+  "bahia|ba":
+    value: BA
+    column: customer_state
+  "paraná|parana|pr":
+    value: PR
+    column: customer_state
+  "santa catarina|sc":
+    value: SC
+    column: customer_state
+  "rio grande do sul|rs":
+    value: RS
+    column: customer_state
+  "pernambuco|pe":
+    value: PE
+    column: customer_state
+  "ceará|ceara|ce":
+    value: CE
+    column: customer_state
+  "goiás|goias|go":
+    value: GO
+    column: customer_state
+  "distrito federal|df":
+    value: DF
+    column: customer_state
+  "amazonas|am":
+    value: AM
+    column: customer_state
+
+  # Product categories — Portuguese → English (column: product_category_name)
+  "bed bath table|bedroom|bedding":
+    value: cama_mesa_banho
+    column: product_category_name
+  "sports|sports leisure|fitness":
+    value: esporte_lazer
+    column: product_category_name
+  "furniture|furniture decor|home furniture":
+    value: moveis_decoracao
+    column: product_category_name
+  "computers|IT|tech|informatics":
+    value: informatica_acessorios
+    column: product_category_name
+  "phones|cell phones|mobile|smartphones":
+    value: telefonia
+    column: product_category_name
+  "household|home appliances|kitchen":
+    value: utilidades_domesticas
+    column: product_category_name
+  "watches|clocks|fashion watches":
+    value: relogios_presentes
+    column: product_category_name
+  "health|beauty|cosmetics":
+    value: beleza_saude
+    column: product_category_name
+  "toys|games|children":
+    value: brinquedos
+    column: product_category_name
+  "baby|infant|newborn":
+    value: bebes
+    column: product_category_name
+
+  # Order statuses (column: order_status)
+  "delivered|complete|completed":
+    value: delivered
+    column: order_status
+  "shipped|in transit|on the way":
+    value: shipped
+    column: order_status
+  "processing|being prepared":
+    value: processing
+    column: order_status
+  "canceled|cancelled":
+    value: canceled
+    column: order_status
+
+  # Review sentiment (column: review_sentiment)
+  "happy|positive|good review|satisfied|great review":
+    value: positive
+    column: review_sentiment
+  "okay review|mediocre|3 stars|middle":
+    value: neutral
+    column: review_sentiment
+  "unhappy|negative|bad review|angry|frustrated|terrible|awful":
+    value: negative
+    column: review_sentiment
+
+  # Payment types (column: payment_type)
+  "credit card|credit":
+    value: credit_card
+    column: payment_type
+  "debit card|debit":
+    value: debit_card
+    column: payment_type
+  "boleto|bank slip":
+    value: boleto
+    column: payment_type
+  "voucher":
+    value: voucher
+    column: payment_type
+
+# ── Metric synonyms ───────────────────────────────────────────
+# Maps natural-language aliases to the canonical Metric View measure ID.
+# The canonical ID is: {metric_view_name}.{measure_name}
+# This section is the *only* local copy of metric aliases — the Metric
+# Views themselves are defined in UC via notebook 04.
+
+metrics:
+  # ── revenue_metrics ──
+  revenue_metrics.total_revenue:
+    - total revenue
+    - revenue
+    - sales
+    - income
+    - gross revenue
+    - total sales
+    - gross sales
+
+  revenue_metrics.net_revenue:
+    - net revenue
+    - net sales
+    - product revenue
+    - revenue excluding freight
+
+  revenue_metrics.avg_order_value:
+    - aov
+    - average order value
+    - avg order value
+    - order value
+    - mean order value
+    - average basket
+    - basket size
+
+  revenue_metrics.order_count:
+    - order count
+    - number of orders
+    - orders
+    - total orders
+    - order volume
+    - transactions
+
+  revenue_metrics.unique_customers:
+    - unique customers
+    - customer count
+    - number of customers
+    - buyers
+    - active customers
+
+  # ── delivery_metrics ──
+  delivery_metrics.avg_delivery_days:
+    - average delivery days
+    - avg delivery days
+    - delivery time
+    - mean delivery time
+    - avg delivery time
+    - delivery days
+    - delivery speed
+    - average delivery time
+
+  delivery_metrics.late_delivery_rate:
+    - late delivery rate
+    - late rate
+    - late delivery percentage
+    - delayed rate
+    - late percentage
+    - otd
+
+  delivery_metrics.avg_shipping_days:
+    - average shipping days
+    - avg shipping time
+    - shipping days
+    - transit time
+    - shipping speed
+
+  delivery_metrics.avg_processing_days:
+    - average processing days
+    - avg processing time
+    - processing time
+    - handling time
+    - fulfillment time
+    - dispatch time
+
+  # ── seller_metrics ──
+  seller_metrics.seller_revenue:
+    - seller revenue
+    - revenue per seller
+    - seller sales
+
+  seller_metrics.seller_review_score:
+    - seller review score
+    - seller rating
+    - vendor rating
+    - marketplace score
+
+  seller_metrics.avg_delivery_days:
+    - seller delivery days
+    - seller shipping time
+
+  # ── customer_metrics ──
+  customer_metrics.unique_customers:
+    - new customers
+    - customers by state
+    - customer geography
+
+  customer_metrics.order_count:
+    - orders by state
+    - orders by region
+
+  customer_metrics.avg_items_per_order:
+    - items per order
+    - average items
+    - basket depth
+
+# ── Concept synonyms (multi-column queries) ─────────────────
+concepts:
+  "best sellers|top sellers|top vendors":
+    query: "SELECT * FROM `{catalog}`.`{schema}`.`gold_seller_performance` ORDER BY total_revenue DESC LIMIT 10"
+    description: Top 10 sellers by total revenue
+  "most popular products|bestsellers|top products":
+    query: "SELECT * FROM `{catalog}`.`{schema}`.`gold_product_performance` ORDER BY total_orders DESC LIMIT 10"
+    description: Top 10 products by order count
+  "late deliveries|delayed orders":
+    query: "SELECT * FROM `{catalog}`.`{schema}`.`gold_delivery_performance` WHERE delivery_status = 'late'"
+    description: Orders delivered after estimated date
+  "on time deliveries":
+    query: "SELECT * FROM `{catalog}`.`{schema}`.`gold_delivery_performance` WHERE delivery_status = 'on_time'"
+    description: Orders delivered by estimated date
+  "payment methods|how people pay":
+    query: "SELECT payment_type, COUNT(*) AS orders, SUM(payment_value) AS total FROM `{catalog}`.`{schema}`.`gold_payment_analysis` GROUP BY payment_type"
+    description: Payment method distribution
+  "customer geography|where customers are|customer locations":
+    query: "SELECT customer_state, COUNT(*) AS customers FROM `{catalog}`.`{schema}`.`silver_customers` GROUP BY customer_state ORDER BY customers DESC"
+    description: Customer distribution by state

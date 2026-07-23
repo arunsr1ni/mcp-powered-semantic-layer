@@ -1,0 +1,84 @@
+# ─────────────────────────────────────────────────────────────
+# Metric: Revenue
+# ─────────────────────────────────────────────────────────────
+
+metrics:
+  total_revenue:
+    label: Total Revenue
+    description: Sum of all item prices across delivered orders (BRL)
+    type: sum
+    expression: "SUM(total_revenue)"
+    source_table: gold_revenue
+    synonyms: [revenue, sales, income, gross_revenue, total_sales]
+    filters:
+      - column: order_status
+        operator: "="
+        value: "'delivered'"
+    certified: true
+    unit: BRL
+    category: financial
+
+  revenue_by_state:
+    label: Revenue by State
+    description: Total revenue grouped by customer state
+    type: sum
+    expression: "SUM(total_revenue)"
+    source_table: gold_revenue
+    group_by: [customer_state]
+    synonyms: [state_revenue, revenue_per_state, sales_by_state]
+    filters:
+      - column: order_status
+        operator: "="
+        value: "'delivered'"
+    certified: true
+    unit: BRL
+    category: financial
+
+  revenue_by_category:
+    label: Revenue by Category
+    description: Total revenue grouped by product category
+    type: sum
+    expression: "SUM(total_revenue)"
+    source_table: gold_product_performance
+    group_by: [product_category_name]
+    synonyms: [category_revenue, sales_by_category, revenue_per_category]
+    certified: true
+    unit: BRL
+    category: financial
+
+  revenue_by_month:
+    label: Monthly Revenue
+    description: Total revenue by month
+    type: sum
+    expression: "SUM(total_revenue)"
+    source_table: gold_revenue
+    group_by: [order_month]
+    synonyms: [monthly_revenue, revenue_trend, monthly_sales]
+    certified: true
+    unit: BRL
+    category: financial
+
+  revenue_growth_mom:
+    label: Month-over-Month Revenue Growth
+    description: Percentage change in revenue between consecutive months
+    type: derived
+    expression: |
+      WITH monthly AS (
+        SELECT order_month, SUM(total_revenue) AS rev
+        FROM {catalog}.{schema}.gold_revenue
+        WHERE order_status = 'delivered'
+        GROUP BY order_month
+      )
+      SELECT
+        order_month,
+        rev,
+        LAG(rev) OVER (ORDER BY order_month) AS prev_rev,
+        ROUND((rev - LAG(rev) OVER (ORDER BY order_month))
+              / NULLIF(LAG(rev) OVER (ORDER BY order_month), 0) * 100, 2) AS growth_pct
+      FROM monthly
+      ORDER BY order_month
+    source_table: gold_revenue
+    synonyms: [revenue_growth, mom_growth, growth_rate]
+    certified: true
+    unit: percent
+    category: financial

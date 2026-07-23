@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────
+# Metric: Delivery Performance
+# ─────────────────────────────────────────────────────────────
+
+metrics:
+  avg_delivery_days:
+    label: Average Delivery Days
+    description: Mean days from purchase to customer delivery
+    type: avg
+    expression: "AVG(actual_delivery_days)"
+    source_table: gold_delivery_performance
+    synonyms: [delivery_time, avg_delivery, mean_delivery_days, shipping_time, delivery_speed, delivery_days, avg_delivery_time, average_delivery]
+    certified: true
+    unit: days
+    category: operations
+
+  on_time_delivery_rate:
+    label: On-Time Delivery Rate
+    description: Percentage of orders delivered by estimated date
+    type: ratio
+    expression: "SUM(CASE WHEN delivery_status = 'on_time' THEN 1 ELSE 0 END) / COUNT(*) * 100"
+    source_table: gold_delivery_performance
+    synonyms: [on_time_rate, delivery_rate, otd, on_time_percentage]
+    certified: true
+    unit: percent
+    category: operations
+
+  late_delivery_rate:
+    label: Late Delivery Rate
+    description: Percentage of orders delivered after estimated date
+    type: ratio
+    expression: "SUM(CASE WHEN delivery_status = 'late' THEN 1 ELSE 0 END) / COUNT(*) * 100"
+    source_table: gold_delivery_performance
+    synonyms: [late_rate, late_percentage, delayed_rate]
+    certified: true
+    unit: percent
+    category: operations
+
+  avg_shipping_days:
+    label: Average Shipping Days
+    description: Mean days from carrier dispatch to customer delivery
+    type: avg
+    expression: "AVG(shipping_days)"
+    source_table: gold_delivery_performance
+    synonyms: [shipping_time, transit_days, shipping_speed]
+    certified: true
+    unit: days
+    category: operations
+
+  avg_processing_days:
+    label: Average Processing Days
+    description: Mean days from purchase to carrier dispatch (seller processing time)
+    type: avg
+    expression: "AVG(processing_days)"
+    source_table: gold_delivery_performance
+    synonyms: [processing_time, handling_time, dispatch_time, fulfillment_time]
+    certified: true
+    unit: days
+    category: operations
+
+  delivery_days_by_state:
+    label: Average Delivery Days by State
+    description: Mean delivery days grouped by customer state
+    type: avg
+    expression: "AVG(actual_delivery_days)"
+    source_table: gold_delivery_performance
+    group_by: [customer_state]
+    synonyms: [state_delivery, delivery_by_state, delivery_per_state, delivery_days_state, delivery_state]
+    certified: true
+    unit: days
+    category: operations

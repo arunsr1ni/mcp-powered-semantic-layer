@@ -1,0 +1,122 @@
+# =============================================================================
+# Databricks Asset Bundle (DAB) — MCP Semantic Layer
+# =============================================================================
+# Deploy: databricks bundle deploy -p auto-healer
+# Run:    databricks bundle run olist_pipeline -p auto-healer
+#
+# Deploys:
+#   - 6 serverless notebooks (bronze → silver → gold → Metric Views
+#     → UC Functions → Genie Space config)
+#   - 1 Databricks App that serves the custom MCP server (src/server.py)
+# =============================================================================
+
+bundle:
+  name: mcp-semantic-layer
+
+variables:
+  catalog:
+    description: 'Unity Catalog (spec default: main)'
+    default: main
+  schema:
+    description: Schema for Olist tables
+    default: olist_ecommerce
+  genie_space_id:
+    description: Genie Space ID for the Olist Business Analytics space
+    default: ""
+
+resources:
+  # ── Databricks App: the thin custom MCP server ─────────────────────────
+  apps:
+    mcp_olist:
+      name: mcp-olist
+      description: >
+        Governed MCP semantic layer. Adds synonym resolution, certification
+        badges, and prompt templates on top of Databricks' managed MCP.
+      source_code_path: ./              # repo root — contains app.yaml
+      config:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+        genie_space_id: ${var.genie_space_id}
+
+  # ── Notebook pipeline: data prep + native semantic layer bootstrap ──────
+  jobs:
+    olist_pipeline:
+      name: "Olist Semantic Layer Pipeline"
+      description: "Bronze → Silver → Gold → Metric Views → UC Functions → Genie Space"
+      tags:
+        project: mcp-semantic-layer
+        owner: arunrocks@gmail.com
+
+      queue:
+        enabled: true
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+
+      tasks:
+        # ── 1. Bronze ───────────────────────────────────────────────────
+        - task_key: load_bronze
+          description: "Ingest Olist CSVs from UC Volume into bronze_ Delta tables"
+          notebook_task:
+            notebook_path: ./notebooks/01_load_bronze.py
+
+        # ── 2. Silver ──────────────────────────────────────────────────
+        - task_key: build_silver
+          description: "Clean + type + enrich bronze → silver"
+          depends_on:
+            - task_key: load_bronze
+          notebook_task:
+            notebook_path: ./notebooks/02_build_silver.py
+
+        # ── 3. Gold ────────────────────────────────────────────────────
+        - task_key: build_gold
+          description: "Build business-ready gold marts"
+          depends_on:
+            - task_key: build_silver
+          notebook_task:
+            notebook_path: ./notebooks/03_build_gold.py
+
+        # ── 4. Native Metric Views (NEW per spec) ─────────────────────
+        - task_key: create_metric_views
+          description: "Register governed Metric Views in Unity Catalog"
+          depends_on:
+            - task_key: build_gold
+          notebook_task:
+            notebook_path: ./notebooks/04_create_metric_views.py
+
+        # ── 5. UC Functions ────────────────────────────────────────────
+        - task_key: register_uc_functions
+          description: "Register deterministic UC SQL functions over gold tables"
+          depends_on:
+            - task_key: build_gold
+          notebook_task:
+            notebook_path: ./notebooks/05_register_uc_functions.py
+
+        # ── 6. Genie Space (depends only on build_gold — Metric Views DDL
+        #    is unsupported on the Serverless Starter Warehouse, same
+        #    reason register_uc_functions was decoupled from it) ───────
+        - task_key: configure_genie_space
+          description: "Create the Olist Business Analytics Genie Space"
+          depends_on:
+            - task_key: build_gold
+          notebook_task:
+            notebook_path: ./notebooks/06_configure_genie_space.py
+
+
+# ── Targets ─────────────────────────────────────────────────────────────
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-d2b3a999-c1cf.cloud.databricks.com
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-d2b3a999-c1cf.cloud.databricks.com
+    run_as:
+      user_name: arunrocks@gmail.com

@@ -1,0 +1,88 @@
+# ─────────────────────────────────────────────────────────────
+# Governance rules for the MCP semantic layer
+# ─────────────────────────────────────────────────────────────
+
+# ── Certification ─────────────────────────────────────────────
+# Only certified metrics are returned by default.
+# Set strict_mode: false to allow uncertified metrics (with warning).
+certification:
+  strict_mode: true
+  default_tag: "certified"
+  uncertified_warning: "This metric is not certified for production use. Results may be approximate."
+
+# ── Row-Level Security (RLS) ────────────────────────────────
+# Policies injected automatically based on user role.
+# The MCP server wraps every query with WHERE clauses from here.
+rls:
+  policies:
+    - name: state_filter
+      description: Filter data to user's assigned state(s)
+      column: customer_state
+      user_attribute: allowed_states
+      operator: IN
+      default_value: null  # null = no default filter (admin access)
+
+    - name: seller_filter
+      description: Restrict sellers to user's territory
+      column: seller_state
+      user_attribute: seller_territories
+      operator: IN
+      default_value: null
+
+  # Users and their RLS attributes
+  # In production, this comes from your IdP / Databricks UC permissions.
+  users:
+    admin:
+      roles: [admin]
+      # No RLS filters — full access
+    analyst_sp:
+      roles: [analyst]
+      allowed_states: [SP]
+      seller_territories: [SP]
+    analyst_south:
+      roles: [analyst]
+      allowed_states: [PR, SC, RS]
+      seller_territories: [PR, SC, RS]
+    viewer:
+      roles: [viewer]
+      allowed_states: [SP]  # restricted
+      seller_territories: [SP]
+
+# ── Access Control ──────────────────────────────────────────
+# What each role can do via the MCP server.
+access_control:
+  roles:
+    admin:
+      can_query: true
+      can_list_models: true
+      can_list_metrics: true
+      can_view_governance: true
+      can_bypass_certification: true
+      can_see_uncertified: true
+    analyst:
+      can_query: true
+      can_list_models: true
+      can_list_metrics: true
+      can_view_governance: false
+      can_bypass_certification: false
+      can_see_uncertified: true
+    viewer:
+      can_query: true
+      can_list_models: true
+      can_list_metrics: true
+      can_view_governance: false
+      can_bypass_certification: false
+      can_see_uncertified: false
+
+# ── Audit & Compliance ──────────────────────────────────────
+audit:
+  enabled: true
+  log_queries: true
+  log_user: true
+  log_filters_applied: true
+
+# ── Data Freshness ──────────────────────────────────────────
+data_freshness:
+  check_enabled: true
+  max_age_hours: 48
+  stale_warning: "Data hasn't been refreshed in 48+ hours. Results may not reflect latest orders."

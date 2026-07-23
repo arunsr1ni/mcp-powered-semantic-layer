@@ -1,0 +1,50 @@
+"""
+Integration test — invokes each MCP tool via the FastMCP test client
+and asserts the response shape (markdown, non-empty, contains the
+certification badge for query_metric). Requires a live Databricks
+connection so the tool can actually talk to UC Functions / Genie MCP.
+"""
+
+import os
+import pytest
+from fastmcp import Client
+
+pytestmark = pytest.mark.skipif(
+    not os.getenv("DATABRICKS_TOKEN"),
+    reason="DATABRICKS_TOKEN not set",
+)
+
+
+EXPECTED_TOOLS = [
+    "list_metrics",
+    "describe_metric",
+    "query_metric",
+    "compare_periods",
+    "resolve_synonym",
+]
+
+
+@pytest.fixture(scope="module")
+async def client():
+    async with Client("src.server:mcp") as c:
+        yield c
+
+
+async def test_all_tools_registered(client):
+    tools = await client.list_tools()
+    tool_names = {t.name for t in tools}
+    for expected in EXPECTED_TOOLS:
+        assert expected in tool_names, f"Tool not registered: {expected}"
+
+
+async def test_query_metric_returns_badge(client):
+    result = await client.call_tool("query_metric", {"metric": "total_revenue"})
+    text = str(result)
+    assert "🟢" in text or "🟡" in text or "🔴" in text, (
+        "Response missing certification badge"
+    )
+
+
+async def test_resolve_synonym_aov(client):
+    result = await client.call_tool("resolve_synonym", {"term": "AOV"})
+    assert "avg_order_value" in str(result).lower()

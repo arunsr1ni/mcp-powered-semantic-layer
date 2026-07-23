@@ -1,0 +1,24 @@
+# Pinned dependencies for the Databricks App runtime container.
+# Keep parity with pyproject.toml [project.dependencies] — this file
+# is what Dockerfile copies; pyproject is what local dev uses.
+
+# MCP 1.27+ (the spec pins this because earlier versions lack
+# Streamable HTTP transport and the prompts/resources protocol).
+mcp[cli]>=1.27.0
+
+# UC-aware Databricks client (used by notebook ingestion + local tests;
+# the app itself talks to Databricks via managed MCP, but tests import
+# this for integration tests against UC).
+databricks-sql-connector>=3.6.0
+
+# Synonym YAML loader (src/synonym_resolver.py reads semantic/synonyms.yml).
+pyyaml>=6.0
+
+python-dotenv>=1.0
+pydantic>=2.0
+
+# Notebook ingestion uses pandas for CSV reads.
+pandas>=2.0
+
+# Uvicorn is the ASGI server for the container (see app.yaml command).
+uvicorn>=0.29.0

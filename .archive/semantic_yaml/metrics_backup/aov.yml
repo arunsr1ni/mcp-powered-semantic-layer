@@ -1,0 +1,65 @@
+# ─────────────────────────────────────────────────────────────
+# Metric: Average Order Value (AOV)
+# ─────────────────────────────────────────────────────────────
+
+metrics:
+  average_order_value:
+    label: Average Order Value
+    description: Mean total order value (revenue + freight) per delivered order (BRL)
+    type: avg
+    expression: "AVG(total_order_value)"
+    source_table: gold_revenue
+    synonyms: [aov, avg_order, mean_order_value, average_order, order_value]
+    filters:
+      - column: order_status
+        operator: "="
+        value: "'delivered'"
+    certified: true
+    unit: BRL
+    category: financial
+
+  aov_by_state:
+    label: AOV by State
+    description: Average order value grouped by customer state
+    type: avg
+    expression: "AVG(total_order_value)"
+    source_table: gold_revenue
+    group_by: [customer_state]
+    synonyms: [state_aov, aov_per_state, avg_order_by_state]
+    filters:
+      - column: order_status
+        operator: "="
+        value: "'delivered'"
+    certified: true
+    unit: BRL
+    category: financial
+
+  aov_by_category:
+    label: AOV by Product Category
+    description: Average order value broken down by category
+    type: avg
+    expression: "AVG(total_order_value)"
+    source_table: gold_revenue
+    joins:
+      - table: gold_product_performance
+        on: order_id  # conceptual — actual join via order_items
+    group_by: [product_category_name]
+    synonyms: [category_aov, aov_per_category]
+    certified: false
+    unit: BRL
+    category: financial
+
+  median_order_value:
+    label: Median Order Value
+    description: 50th percentile of order values
+    type: percentile
+    expression: "PERCENTILE(total_order_value, 0.5)"
+    source_table: gold_revenue
+    synonyms: [median_order, p50_order, median_value]
+    filters:
+      - column: order_status
+        operator: "="
+        value: "'delivered'"
+    certified: false
+    unit: BRL
+    category: financial

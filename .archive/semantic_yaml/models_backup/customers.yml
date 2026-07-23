@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────
+# Semantic Model: Customers
+# ─────────────────────────────────────────────────────────────
+
+model:
+  name: customers
+  description: >
+    Customer location and demographics. Joined into orders for
+    geographic analysis. Used for state/city-level aggregations.
+  uc_table: silver_customers
+  layer: silver
+
+columns:
+  customer_id:
+    type: string
+    description: Unique customer identifier (per order)
+    searchable: false
+
+  customer_unique_id:
+    type: string
+    description: Unique customer identifier (cross-order)
+    searchable: false
+
+  customer_city:
+    type: string
+    description: City where the customer lives
+    synonyms: [city, location, municipality]
+    dimensions: true
+
+  customer_state:
+    type: string
+    description: Brazilian state where the customer lives
+    synonyms: [state, region, uf, customer_region]
+    dimensions: true
+
+  customer_zip_code_prefix:
+    type: string
+    description: First 5 digits of customer's zip code
+    synonyms: [zip, zipcode, postal_code]
+    dimensions: true

@@ -1,0 +1,26 @@
+.env
+.venv/
+__pycache__/
+*/__pycache__/
+**/__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Olist CSVs are real Kaggle data (gitignore'd for repo size, ~110MB)
+data/olist/*.csv
+
+# Databricks CLI bundle state (tracked by DAB internally)
+.databricks/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Archived files (.archive/ is kept in the repo so migration history is auditable)
+# .archive/          ← NOT ignored

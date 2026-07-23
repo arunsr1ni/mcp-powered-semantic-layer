@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────────
+# Semantic Model: Orders
+# Maps natural-language terms to gold_revenue table columns
+# ─────────────────────────────────────────────────────────────
+
+model:
+  name: orders
+  description: >
+    Core order-level revenue fact table. One row per delivered order.
+    Primary source for revenue, AOV, and order volume metrics.
+  uc_table: gold_revenue
+  layer: gold
+
+# Columns exposed to the semantic layer
+columns:
+  order_id:
+    type: string
+    description: Unique order identifier
+    searchable: false
+
+  customer_id:
+    type: string
+    description: Customer who placed the order
+    searchable: false
+
+  purchase_timestamp:
+    type: timestamp
+    description: When the order was purchased
+    synonyms: [purchase_date, order_date, bought_at, order_time]
+
+  order_month:
+    type: timestamp
+    description: First day of the order's month (for grouping)
+    synonyms: [month, month_of_order]
+
+  order_quarter:
+    type: timestamp
+    description: First day of the order's quarter
+    synonyms: [quarter, qtr]
+
+  order_year:
+    type: int
+    description: Calendar year of the order
+    synonyms: [year]
+
+  order_status:
+    type: string
+    description: Current lifecycle status of the order
+    synonyms: [status, order_state]
+    values: [delivered, shipped, invoiced, processing, canceled, unavailable]
+
+  customer_state:
+    type: string
+    description: Brazilian state where the customer is located
+    synonyms: [state, region, uf, customer_region]
+    dimensions: true
+
+  customer_city:
+    type: string
+    description: City where the customer is located
+    synonyms: [city, municipality]
+    dimensions: true
+
+  total_revenue:
+    type: double
+    description: Sum of item prices for this order (BRL)
+    synonyms: [revenue, sales, income, gross_revenue]
+    measure: true
+
+  total_freight:
+    type: double
+    description: Sum of shipping/freight costs (BRL)
+    synonyms: [shipping_cost, freight, delivery_cost, shipping]
+    measure: true
+
+  total_order_value:
+    type: double
+    description: Revenue + freight (total amount paid)
+    synonyms: [order_value, total_value, total_amount, gmv]
+    measure: true
+
+  num_products:
+    type: int
+    description: Distinct products in the order
+    synonyms: [product_count, items_count, number_of_products]
+    measure: true
+
+  num_sellers:
+    type: int
+    description: Distinct sellers that fulfilled the order
+    synonyms: [seller_count, vendors]
+    measure: true

@@ -1,0 +1,96 @@
+# ─────────────────────────────────────────────────────────────
+# Metric: Customer Satisfaction
+# ─────────────────────────────────────────────────────────────
+
+metrics:
+  avg_review_score:
+    label: Average Review Score
+    description: Mean review score across all orders (1-5)
+    type: avg
+    expression: "AVG(review_score)"
+    source_table: silver_reviews
+    synonyms: [avg_rating, mean_score, average_rating, customer_score, avg_stars]
+    certified: true
+    unit: score
+    category: satisfaction
+
+  positive_review_rate:
+    label: Positive Review Rate
+    description: Percentage of reviews with sentiment = 'positive' (score >= 4)
+    type: ratio
+    expression: "SUM(CASE WHEN review_sentiment = 'positive' THEN 1 ELSE 0 END) / COUNT(*) * 100"
+    source_table: silver_reviews
+    synonyms: [positive_rate, satisfaction_rate, happy_customer_rate, good_review_rate]
+    certified: true
+    unit: percent
+    category: satisfaction
+
+  negative_review_rate:
+    label: Negative Review Rate
+    description: Percentage of reviews with sentiment = 'negative' (score <= 2)
+    type: ratio
+    expression: "SUM(CASE WHEN review_sentiment = 'negative' THEN 1 ELSE 0 END) / COUNT(*) * 100"
+    source_table: silver_reviews
+    synonyms: [negative_rate, complaint_rate, unhappy_rate]
+    certified: true
+    unit: percent
+    category: satisfaction
+
+  nps_estimate:
+    label: NPS Estimate
+    description: |
+      Approximate Net Promoter Score derived from review scores.
+      Promoters (score 5) minus Detractors (score 1-2) as % of total.
+    type: derived
+    expression: |
+      SELECT
+        ROUND(
+          (SUM(CASE WHEN review_score = 5 THEN 1 ELSE 0 END)
+           - SUM(CASE WHEN review_score <= 2 THEN 1 ELSE 0 END))
+          / COUNT(*) * 100, 1
+        ) AS nps
+      FROM {catalog}.{schema}.silver_reviews
+    source_table: silver_reviews
+    synonyms: [nps, net_promoter, promoter_score]
+    certified: false
+    unit: score
+    category: satisfaction
+
+  satisfaction_by_state:
+    label: Satisfaction by State
+    description: Average review score grouped by customer state (via orders join)
+    type: derived
+    expression: |
+      SELECT
+        c.customer_state,
+        AVG(r.review_score) AS avg_review_score,
+        COUNT(*) AS review_count
+      FROM {catalog}.{schema}.silver_reviews r
+      JOIN {catalog}.{schema}.silver_orders o ON r.order_id = o.order_id
+      JOIN {catalog}.{schema}.silver_customers c ON o.customer_id = c.customer_id
+      GROUP BY c.customer_state
+      ORDER BY avg_review_score DESC
+    source_table: silver_reviews
+    synonyms: [state_satisfaction, satisfaction_per_state, rating_by_state]
+    certified: true
+    unit: score
+    category: satisfaction
+
+  satisfaction_by_category:
+    label: Satisfaction by Category
+    description: Average review score grouped by product category
+    type: derived
+    expression: |
+      SELECT
+        oi.product_category_name,
+        AVG(r.review_score) AS avg_review_score,
+        COUNT(DISTINCT r.order_id) AS reviews
+      FROM {catalog}.{schema}.silver_reviews r
+      JOIN {catalog}.{schema}.silver_order_items oi ON r.order_id = oi.order_id
+      GROUP BY oi.product_category_name
+      ORDER BY avg_review_score DESC
+    source_table: silver_reviews
+    synonyms: [category_satisfaction, rating_by_category, review_by_product_type]
+    certified: true
+    unit: score
+    category: satisfaction

@@ -1,0 +1,41 @@
+# Databricks App manifest — deployed when `databricks bundle deploy`
+# runs the `mcp_olist` app resource in databricks.yml.
+#
+# The `mcp-` prefix in the app name is load-bearing: per the Databricks
+# AI Playground auto-discovery contract, any app whose name starts with
+# "mcp-" that advertises a /mcp HTTP path is surfaced automatically in
+# the Playground's MCP server picker without extra user wiring.
+
+name: mcp-olist
+description: >
+  Governed MCP semantic layer over Olist Brazilian E-Commerce data.
+  Adds synonym resolution, certification badges, and prompt templates
+  on top of Databricks' managed Metric Views / Genie Space / UC Functions.
+
+# Container runtime — uvicorn serving src/server.py on /mcp
+command:
+  - "uvicorn"
+  - "src.server:mcp.sse_app"      # FastMCP's streamable-http ASGI app
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8080"
+  - "--app-dir"
+  - "."
+
+env:
+  # Databricks App passes OAuth credentials to the container automatically.
+  # These are set at deploy-time via databricks.yml variables.
+  DATABRICKS_HOST: "{{catalog}}"          # placeholder, overwritten by DAB
+  DATABRICKS_CATALOG: "main"
+  DATABRICKS_SCHEMA: "olist_ecommerce"
+  GENIE_SPACE_ID: "{{genie_space_id}}"
+
+# Service identity — this app runs AS a Databricks service principal,
+# so every call it makes to Databricks SQL MCP / UC Functions MCP /
+# Genie Space MCP inherits its UC permissions → Unity AI Gateway
+# policies in src/policies.py apply.
+service_principal: mcp-olist-principal
+
+# Auto-shutdown on idle (saves compute for demo use)
+idle_timeout_minutes: 30

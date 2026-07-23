@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────
+# Metric: Seller Performance
+# ─────────────────────────────────────────────────────────────
+
+metrics:
+  seller_revenue:
+    label: Seller Revenue
+    description: Total revenue per seller (BRL)
+    type: sum
+    expression: "SUM(total_revenue)"
+    source_table: gold_seller_performance
+    group_by: [seller_id]
+    synonyms: [seller_sales, revenue_per_seller, seller_income]
+    certified: true
+    unit: BRL
+    category: seller
+
+  seller_avg_order_value:
+    label: Seller Avg Order Value
+    description: Average order value per seller (BRL)
+    type: avg
+    expression: "AVG(avg_order_value)"
+    source_table: gold_seller_performance
+    group_by: [seller_id]
+    synonyms: [seller_aov, avg_order_per_seller]
+    certified: true
+    unit: BRL
+    category: seller
+
+  seller_avg_delivery_days:
+    label: Seller Avg Delivery Days
+    description: Average delivery days per seller
+    type: avg
+    expression: "AVG(avg_delivery_days)"
+    source_table: gold_seller_performance
+    group_by: [seller_id]
+    synonyms: [seller_delivery, seller_shipping_speed]
+    certified: true
+    unit: days
+    category: seller
+
+  top_sellers_by_revenue:
+    label: Top Sellers by Revenue
+    description: Top 10 sellers ordered by total revenue descending
+    type: rank
+    expression: |
+      SELECT seller_id, seller_state, total_revenue, total_orders, avg_order_value
+      FROM {catalog}.{schema}.gold_seller_performance
+      ORDER BY total_revenue DESC
+      LIMIT 10
+    source_table: gold_seller_performance
+    synonyms: [best_sellers, top_sellers, top_vendors]
+    certified: true
+    category: seller
+
+  seller_rating:
+    label: Seller Rating
+    description: Average review score per seller (1-5)
+    type: avg
+    expression: "AVG(avg_review_score)"
+    source_table: gold_seller_performance
+    group_by: [seller_id]
+    synonyms: [seller_rating, seller_score, seller_stars, vendor_rating]
+    certified: true
+    unit: score
+    category: seller

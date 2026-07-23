@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────
+# Semantic Model: Reviews
+# ─────────────────────────────────────────────────────────────
+
+model:
+  name: reviews
+  description: >
+    Customer reviews with sentiment classification. Joined to orders
+    for satisfaction analysis.
+  uc_table: silver_reviews
+  layer: silver
+
+columns:
+  review_id:
+    type: string
+    description: Unique review identifier
+    searchable: false
+
+  order_id:
+    type: string
+    description: Order being reviewed
+    searchable: false
+
+  review_score:
+    type: int
+    description: Numeric review score (1-5)
+    synonyms: [score, rating, stars, review_rating]
+    measure: true
+
+  review_sentiment:
+    type: string
+    description: Derived sentiment (positive/neutral/negative)
+    synonyms: [sentiment, mood, satisfaction]
+    dimensions: true
+    values: [positive, neutral, negative]
+
+  review_comment_title:
+    type: string
+    description: Review title text
+    searchable: true
+
+  review_comment_message:
+    type: string
+    description: Full review comment body
+    searchable: true
+
+  review_created:
+    type: timestamp
+    description: When the review was submitted
+    synonyms: [review_date, review_time]
+
+  review_answered:
+    type: timestamp
+    description: When the seller responded to the review
+    synonyms: [response_time, reply_date]
